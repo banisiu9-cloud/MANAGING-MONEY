@@ -60,7 +60,43 @@ function simpanSaldoRekening() {
   saveState();
   renderApp();
 }
+  saveState();
+  renderApp();
+}
 
+function simpanPengaturan() {
+  const budgetEl = document.getElementById("inputBudgetJajan");
+  const targetNomEl = document.getElementById("inputTargetNominal");
+  const targetNamaEl = document.getElementById("inputTargetNama");
+
+  if (budgetEl && budgetEl.value !== "") {
+    const valBudget = Number(budgetEl.value);
+    if (!Number.isNaN(valBudget) && valBudget >= 0) {
+      state.budgetJajan = valBudget;
+    }
+  }
+
+  if (targetNomEl && targetNomEl.value !== "") {
+    const valTarget = Number(targetNomEl.value);
+    if (!Number.isNaN(valTarget) && valTarget >= 0) {
+      state.targetNominal = valTarget;
+    }
+  }
+
+  if (targetNamaEl && targetNamaEl.value.trim() !== "") {
+    state.targetNama = targetNamaEl.value.trim();
+  }
+
+  if (budgetEl) budgetEl.value = "";
+  if (targetNomEl) targetNomEl.value = "";
+  if (targetNamaEl) targetNamaEl.value = "";
+
+  saveState();
+  renderApp();
+}
+
+function toggleHide() {
+  
 function toggleHide() {
   state.hidden = !state.hidden;
   saveState();
