@@ -60,19 +60,18 @@ function simpanSaldoRekening() {
   saveState();
   renderApp();
 }
-  saveState();
-  renderApp();
-}
-
 function simpanPengaturan() {
   const budgetEl = document.getElementById("inputBudgetJajan");
   const targetNomEl = document.getElementById("inputTargetNominal");
   const targetNamaEl = document.getElementById("inputTargetNama");
 
+  let adaPerubahan = false;
+
   if (budgetEl && budgetEl.value !== "") {
     const valBudget = Number(budgetEl.value);
     if (!Number.isNaN(valBudget) && valBudget >= 0) {
       state.budgetJajan = valBudget;
+      adaPerubahan = true;
     }
   }
 
@@ -80,12 +79,16 @@ function simpanPengaturan() {
     const valTarget = Number(targetNomEl.value);
     if (!Number.isNaN(valTarget) && valTarget >= 0) {
       state.targetNominal = valTarget;
+      adaPerubahan = true;
     }
   }
 
   if (targetNamaEl && targetNamaEl.value.trim() !== "") {
     state.targetNama = targetNamaEl.value.trim();
+    adaPerubahan = true;
   }
+
+  if (!adaPerubahan) return;
 
   if (budgetEl) budgetEl.value = "";
   if (targetNomEl) targetNomEl.value = "";
@@ -93,6 +96,12 @@ function simpanPengaturan() {
 
   saveState();
   renderApp();
+}
+
+}
+  if (budgetEl) budgetEl.value = "";
+  if (targetNomEl) targetNomEl.value = "";
+  if (targetNamaEl) targetNamaEl
 }
 
 function toggleHide() {
