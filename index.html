@@ -506,9 +506,31 @@
       <button class="nav-btn" id="nav-riwayat" onclick="switchMenu('riwayat')">🧾 Riwayat</button>
     </div>
   </nav>
+  <div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div class="title" style="margin-bottom:0;">Catat Jajan atau Nabung</div>
+    <span style="font-size:11px; color:var(--muted);" id="sisaKlikLabel">Sisa klik hari ini: 3/3</span>
+  </div>
+  <div class="row">
+    <input type="number" id="nominal" placeholder="Nominal (cth: 10000)" min="1" />
+    <input type="text" id="ket" placeholder="Catatan (cth: Jajan)" />
+  </div>
+  <div style="margin-bottom:8px;">
+    <select id="tujuanCatat" style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px;">
+      <option value="utama">Simpan ke Jajan / Tabungan</option>
+      <option value="rekening">Pindahkan ke Rekening</option>
+    </select>
+  </div>
+  <div class="btn-row">
+    <button class="act btn-red" id="btnJajan" onclick="addEntry('jajan')">- Jajan</button>
+    <button class="act btn-green" id="btnNabung" onclick="addEntry('nabung')">+ Nabung</button>
+  </div>
+  </div>
+  
 
   <script src="./jajan.js"></script>
   <script src="./tabungan.js"></script>
   <script src="./app.js"></script>
+  
 </body>
 </html>
