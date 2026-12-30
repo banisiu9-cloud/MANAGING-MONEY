@@ -531,6 +531,66 @@
   <script src="./jajan.js"></script>
   <script src="./tabungan.js"></script>
   <script src="./app.js"></script>
+      <!-- MENU 2: REKENING -->
+    <section class="menu-page" id="page-rekening">
+      <div class="hero">
+        <div style="font-size:12px; opacity:0.9;">Saldo Rekening</div>
+        <div class="hero-amt" id="saldoRekeningTampil">Rp 0</div>
+        <div class="hero-sub" style="cursor:default;">
+          <span>● Total Uang: <span id="totalUangRekening">Rp 0</span></span>
+          <span>Tabungan: <span id="tabunganRekening">Rp 0</span></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">Ringkasan Saldo</div>
+        <div class="info-row">
+          <span>Saldo Rekening</span>
+          <strong id="infoSaldoRek">Rp 0</strong>
+        </div>
+        <div class="info-row">
+          <span>Tabungan</span>
+          <strong class="green" id="infoTabungan">Rp 0</strong>
+        </div>
+        <div class="info-row">
+          <span>Sisa Jajan</span>
+          <strong class="green" id="infoSisaJajan">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">Atur Saldo Rekening</div>
+        <div style="margin-bottom:8px;">
+          <input type="number" id="inputSaldoRek" placeholder="Masukkan saldo rekening (cth: 250000)" min="0" />
+        </div>
+        <div class="btn-row">
+          <button class="act btn-green" onclick="simpanSaldoRekening()">Simpan Saldo</button>
+          <button class="act btn-red" onclick="switchMenu('beranda')">Kembali</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div class="title" style="margin-bottom:0;">Catat Jajan atau Nabung</div>
+          <span style="font-size:11px; color:var(--muted);" id="sisaKlikLabel">Sisa klik hari ini: 3/3</span>
+        </div>
+        <div class="row">
+          <input type="number" id="nominal" placeholder="Nominal (cth: 10000)" min="1" />
+          <input type="text" id="ket" placeholder="Catatan (cth: Jajan)" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <select id="tujuanCatat" style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px;">
+            <option value="rekening">Pindahkan ke Rekening</option>
+            <option value="utama">Simpan ke Jajan / Tabungan</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="act btn-red" id="btnJajan" onclick="addEntry('jajan')">- Jajan</button>
+          <button class="act btn-green" id="btnNabung" onclick="addEntry('nabung')">+ Nabung</button>
+        </div>
+      </div>
+    </section>
+  
   
 </body>
 </html>
