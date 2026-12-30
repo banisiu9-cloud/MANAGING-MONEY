@@ -196,3 +196,60 @@ async function initApp() {
 }
 
 initApp();
+const MAX_KLIK_HARIAN = 3;
+
+// Tambahkan ke FALLBACK_CONFIG:
+// klikHarian: { date: TODAY, count: 0 },
+
+function getKlikHariIni() {
+  if (!state.klikHarian || state.klikHarian.date !== TODAY) {
+    state.klikHarian = { date: TODAY, count: 0 };
+  }
+  return Number(state.klikHarian.count || 0);
+}
+
+function addEntry(type) {
+  const terpakai = getKlikHariIni();
+  if (terpakai >= MAX_KLIK_HARIAN) {
+    alert(`Batas klik hari ini sudah habis (maksimal ${MAX_KLIK_HARIAN} kali per hari).`);
+    return;
+  }
+
+  const nominalEl = document.getElementById("nominal");
+  const ketEl = document.getElementById("ket");
+  const tujuanEl = document.getElementById("tujuanCatat");
+
+  const amount = Number(nominalEl.value);
+  const tujuan = tujuanEl ? tujuanEl.value : "utama";
+  const labelTujuan = tujuan === "rekening" ? " [Rekening]" : "";
+  const note = (ketEl.value.trim() || (type === "jajan" ? "Jajan" : "Nabung")) + labelTujuan;
+  if (!amount || amount <= 0) return;
+
+  if (tujuan === "rekening") {
+    const saldoSaatIni = Number(state.saldoRekening || 0);
+    state.saldoRekening = type === "nabung"
+      ? saldoSaatIni + amount
+      : Math.max(0, saldoSaatIni - amount);
+  } else if (type === "nabung") {
+    state.tabungan = Number(state.tabungan || 0) + amount;
+  }
+
+  state.klikHarian = {
+    date: TODAY,
+    count: terpakai + 1
+  };
+
+  state.logs.unshift({
+    id: Date.now(),
+    type,
+    amount,
+    note,
+    date: TODAY
+  });
+
+  nominalEl.value = "";
+  ketEl.value = "";
+  saveState();
+  renderApp();
+}
+
