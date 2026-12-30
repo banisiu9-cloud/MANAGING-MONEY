@@ -1,0 +1,11 @@
+{
+  "namaApp": "JajanKu",
+  "badgeApp": "Uang Jajan",
+  "hidden": false,
+  "dark": false,
+  "budgetJajan": 0,
+  "tabungan": 0,
+  "targetNama": "Target Tabungan",
+  "targetNominal": 0,
+  "logs": []
+}
