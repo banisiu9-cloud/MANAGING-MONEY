@@ -522,6 +522,21 @@
       <button class="nav-btn" id="nav-riwayat" onclick="switchMenu('riwayat')">🧾 Riwayat</button>
     </div>
   </nav>
+        <div class="card">
+        <div class="title">Atur Budget & Target</div>
+        <div class="row">
+          <input type="number" id="inputBudgetJajan" placeholder="Budget jajan (cth: 300000)" min="0" />
+          <input type="number" id="inputTargetNominal" placeholder="Target tabungan (cth: 1000000)" min="0" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <input type="text" id="inputTargetNama" placeholder="Nama target (cth: HP Baru)" />
+        </div>
+        <div class="btn-row">
+          <button class="act btn-green" onclick="simpanPengaturan()">Simpan Pengaturan</button>
+          <button class="act btn-red" onclick="resetKeConfig()">Reset ke Config</button>
+        </div>
+        </div>
+  
 
   <script src="./jajan.js"></script>
   <script src="./tabungan.js"></script>
