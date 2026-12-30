@@ -537,37 +537,86 @@
       <button class="nav-btn" id="nav-riwayat" onclick="switchMenu('riwayat')">🧾 Riwayat</button>
     </div>
   </nav>
-        <div class="card">
-        <div class="title">Ringkasan 6 Poin</div>
-        <div class="info-row">
-          <span>↗ Sisa Jajan <small style="color:var(--muted);" id="budgetInfo">Dari budget Rp 0</small></span>
-          <strong class="green" id="sisaJajan">Rp 0</strong>
-        </div>
-        <div class="info-row">
-          <span>↘ Total Jajan <small style="color:var(--muted);" id="jmlJajan">0 transaksi</small></span>
-          <strong class="red" id="totalJajan">Rp 0</strong>
-        </div>
-        <div class="info-row">
-          <span>📅 Hari Ini <small style="color:var(--muted);" id="tglLabel">-</small></span>
-          <strong id="jajanHariIni">Rp 0</strong>
-        </div>
-        <div class="info-row">
-          <span>📈 Rata-rata/Hari <small style="color:var(--muted);" id="hariJalan">Dari 1 hari</small></span>
-          <strong id="rataHari">Rp 0</strong>
-        </div>
-        <div class="info-row">
-          <span>🎯 Target Nabung <small style="color:var(--muted);" id="persenVal">0% tercapai</small></span>
-          <strong id="targetVal">Rp 0</strong>
-        </div>
-        <div class="info-row">
-          <span>🛡 Batas Aman/Hari <small style="color:var(--muted);" id="sisaHariLabel">Sisa 1 hari</small></span>
-          <strong class="green" id="batasAman">Rp 0</strong>
-        </div>
-        </div>
-  
-
+    
   <script src="./jajan.js"></script>
   <script src="./tabungan.js"></script>
   <script src="./app.js"></script>
+      <!-- MENU 1: BERANDA -->
+    <section class="menu-page active" id="page-beranda">
+      <div class="hero">
+        <div style="font-size:12px; opacity:0.9;">Total Uang Kamu</div>
+        <div class="hero-amt" id="totalUang">Rp 0</div>
+        <div class="hero-sub" onclick="switchMenu('rekening')" title="Buka menu Rekening">
+          <span>● Tabungan: <span id="tabunganHero">Rp 0</span></span>
+          <span>Lihat Rekening ›</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <div class="box-head"><span>Sisa Jajan</span><span class="green">↗</span></div>
+          <div class="box-val green" id="sisaJajan">Rp 0</div>
+          <div class="box-meta" id="budgetInfo">Dari budget Rp 0</div>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span>Total Jajan</span><span class="red">↘</span></div>
+          <div class="box-val red" id="totalJajan">Rp 0</div>
+          <div class="box-meta" id="jmlJajan">0 transaksi</div>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span>Hari Ini</span><span>📅</span></div>
+          <div class="box-val" id="jajanHariIni">Rp 0</div>
+          <div class="box-meta" id="tglLabel">-</div>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span>Rata-rata/Hari</span><span>📈</span></div>
+          <div class="box-val" id="rataHari">Rp 0</div>
+          <div class="box-meta" id="hariJalan">Dari 1 hari</div>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span>Target Nabung</span><span>🎯</span></div>
+          <div class="box-val" id="targetVal">Rp 0</div>
+          <div class="box-meta" id="persenVal">0% tercapai</div>
+        </div>
+
+        <div class="box">
+          <div class="box-head"><span>Batas Aman/Hari</span><span>🛡</span></div>
+          <div class="box-val green" id="batasAman">Rp 0</div>
+          <div class="box-meta" id="sisaHariLabel">Sisa 1 hari</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+          <span id="judulTarget">Target: Target Tabungan</span>
+          <span id="persenBar">0%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted);">
+          <span id="kurangText">Kurang Rp 0</span>
+          <button onclick="resetKeConfig()" style="border:none; background:var(--green-soft); color:var(--green); padding:5px 10px; border-radius:8px; font-weight:700; cursor:pointer;">Reset ke Config</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">Atur Budget & Target</div>
+        <div class="row">
+          <input type="number" id="inputBudgetJajan" placeholder="Budget jajan (cth: 300000)" min="0" />
+          <input type="number" id="inputTargetNominal" placeholder="Target tabungan (cth: 1000000)" min="0" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <input type="text" id="inputTargetNama" placeholder="Nama target (cth: HP Baru)" />
+        </div>
+        <div class="btn-row">
+          <button class="act btn-green" onclick="simpanPengaturan()">Simpan</button>
+          <button class="act btn-red" onclick="resetKeConfig()">Reset ke Config</button>
+        </div>
+      </div>
+    </section>
+  
 </body>
 </html>
