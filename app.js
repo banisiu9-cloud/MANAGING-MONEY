@@ -201,7 +201,7 @@ function renderBank() {
   const wadah = document.getElementById("kartuBank");
   if (!wadah) return;
   wadah.innerHTML = BANK.map((b) => `
-    <div style="background:${b.warna}; color:#fff; border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:0 8px 20px rgba(0,0,0,.18);">
+    <div class="kartu-bank" style="background:${b.warna}; color:#fff; border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:0 8px 20px rgba(0,0,0,.18);">
       <div style="display:flex; justify-content:space-between; align-items:center; font-weight:800;">
         <span>🏦 ${amanHtml(namaBank(b.id))}</span>
         <button onclick="gantiNamaBank('${b.id}')" style="border:none; background:rgba(255,255,255,.18); color:#fff; border-radius:8px; padding:5px 10px; font-size:11px; font-weight:700;">Ganti nama</button>
@@ -329,6 +329,55 @@ function pasangKalkulator() {
     .k-sama{background:#6dd58c;color:#0a3818}`;
   document.head.append(gaya);
   document.querySelectorAll(".nav-btn").forEach((b) => (b.innerHTML = b.innerHTML.trim().replace(" ", "<br>")));
+}
+
+// saldo utama menghitung naik saat aplikasi dibuka
+function animasiSaldo() {
+  if (state.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const el = document.getElementById("totalUang");
+  const akhir = Number(el.textContent.replace(/\D/g, ""));
+  let mulai;
+  const langkah = (t) => {
+    mulai ??= t;
+    const p = Math.min(1, (t - mulai) / 900);
+    if (p < 1) {
+      el.textContent = formatRp(akhir * (1 - Math.pow(1 - p, 3)));
+      requestAnimationFrame(langkah);
+    } else renderApp();
+  };
+  requestAnimationFrame(langkah);
+}
+
+function pasangAnimasi() {
+  const gaya = document.createElement("style");
+  gaya.textContent = `
+    @keyframes masuk { from { opacity: 0; transform: translateX(24px); } }
+    @keyframes kilau { from { background-position: -120px 0; } to { background-position: 400px 0; } }
+    @keyframes pantul { 0%, 60% { left: -60%; } 100% { left: 140%; } }
+    .menu-page.active { animation: masuk .28s ease-out; }
+    .bar-fill {
+      background-image: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.65) 50%, transparent 70%);
+      background-size: 120px 100%;
+      background-repeat: no-repeat;
+      animation: kilau 2.2s linear infinite;
+      transition: width .8s ease;
+    }
+    .kartu-bank { position: relative; overflow: hidden; }
+    .kartu-bank::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -60%;
+      width: 40%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+      animation: pantul 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .menu-page.active, .bar-fill, .kartu-bank::after { animation: none; }
+    }`;
+  document.head.append(gaya);
 }
 
 function pasangKartuPindah() {
@@ -550,7 +599,8 @@ async function initApp() {
 
 pasangKartuPindah();
 pasangKalkulator();
-initApp();
+pasangAnimasi();
+initApp().then(animasiSaldo);
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
