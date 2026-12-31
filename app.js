@@ -157,8 +157,59 @@ function clearLogs() {
   renderApp();
 }
 
+function pindahSaldo() {
+  const input = document.getElementById("nominalPindah");
+  const amount = Number(input.value);
+  const dari = document.getElementById("arahPindah").value;
+  const ke = dari === "tabungan" ? "saldoRekening" : "tabungan";
+  if (!(amount > 0)) return;
+  if (amount > Number(state[dari] || 0)) {
+    alert("Saldo asal tidak cukup.");
+    return;
+  }
+  const nama = { tabungan: "Tabungan", saldoRekening: "Rekening" };
+  const log = { id: Date.now(), type: "pindah", amount, dari, ke, note: `${nama[dari]} → ${nama[ke]}`, date: TODAY };
+  terapkanSaldo(log, 1);
+  state.logs.unshift(log);
+  input.value = "";
+  saveState();
+  renderApp();
+  alert("Catatan saldo sudah dipindah.");
+}
+
+function pasangKartuPindah() {
+  const kartu = document.createElement("div");
+  kartu.className = "card";
+  kartu.innerHTML = `
+    <div class="title">Pindah Saldo (catatan)</div>
+    <div style="margin-bottom:8px;">
+      <select id="arahPindah">
+        <option value="tabungan">Tabungan → Rekening</option>
+        <option value="saldoRekening">Rekening → Tabungan</option>
+      </select>
+    </div>
+    <div style="margin-bottom:8px;"><input type="number" id="nominalPindah" placeholder="Nominal" min="1" /></div>
+    <button class="act btn-green" style="width:100%;" onclick="pindahSaldo()">Pindahkan</button>
+    <div style="font-size:11px; color:var(--muted); margin-top:8px;">Hanya memindahkan angka catatan, bukan transfer uang asli.</div>`;
+  const halaman = document.getElementById("page-rekening");
+  halaman.insertBefore(kartu, halaman.children[1]);
+}
+
 function barisLog(l) {
   const id = Number(l.id);
+  if (l.type === "pindah") {
+    return `
+      <div class="log">
+        <div>
+          <div style="font-weight:600;">${amanHtml(l.note)}</div>
+          <div style="font-size:11px; color:var(--muted);">${amanHtml(l.date)} · Pindah saldo</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700;">${formatRp(l.amount)}</div>
+          <button class="red" style="border:none; background:none; font-size:12px; font-weight:700; padding-top:4px;" onclick="hapusLog(${id})">Hapus</button>
+        </div>
+      </div>`;
+  }
   const kecil = "border:none; background:none; font-size:12px; font-weight:700; padding:4px 0 0; cursor:pointer;";
   if (id === editId) {
     const pilihan = ["Makan", "Minum", "Game", "Transport", "Lainnya"]
@@ -193,6 +244,12 @@ function barisLog(l) {
 
 // arah 1 = terapkan transaksi ke saldo, -1 = batalkan
 function terapkanSaldo(l, arah) {
+  if (l.type === "pindah") {
+    const n = Number(l.amount) * arah;
+    state[l.dari] = Number(state[l.dari] || 0) - n;
+    state[l.ke] = Number(state[l.ke] || 0) + n;
+    return;
+  }
   const rekening = l.tujuan === "rekening" || String(l.note).endsWith("[Rekening]");
   const nilai = Number(l.potong ?? l.amount) * arah;
   if (rekening) {
@@ -232,6 +289,10 @@ function simpanEdit(id) {
 function hapusLog(id) {
   const l = state.logs.find((x) => Number(x.id) === id);
   if (!l || !confirm("Hapus transaksi ini? Saldo ikut disesuaikan.")) return;
+  if (l.type === "pindah" && Number(state[l.ke] || 0) < Number(l.amount)) {
+    alert("Tidak bisa dihapus, saldo tujuan sudah terpakai.");
+    return;
+  }
   terapkanSaldo(l, -1);
   state.logs = state.logs.filter((x) => x !== l);
   saveState();
@@ -330,6 +391,7 @@ async function initApp() {
   switchMenu(activeMenu);
 }
 
+pasangKartuPindah();
 initApp();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
