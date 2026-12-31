@@ -30,7 +30,7 @@ function saveState() {
 }
 
 function switchMenu(menuName) {
-  const validMenus = ["beranda", "rekening", "target", "riwayat"];
+  const validMenus = ["beranda", "rekening", "target", "hitung", "riwayat"];
   activeMenu = validMenus.includes(menuName) ? menuName : "beranda";
 
   validMenus.forEach((m) => {
@@ -39,6 +39,9 @@ function switchMenu(menuName) {
     if (page) page.classList.toggle("active", m === activeMenu);
     if (nav) nav.classList.toggle("active", m === activeMenu);
   });
+  document.body.classList.toggle("layar-kalk", activeMenu === "hitung");
+  const bar = document.querySelector(".bottom-nav");
+  if (bar) document.body.style.setProperty("--tinggi-nav", bar.offsetHeight + "px");
   window.scrollTo(0, 0);
 }
 
@@ -210,6 +213,122 @@ function renderBank() {
   const pilih = document.getElementById("arahPindah");
   pilih.options[0].text = `${namaBank("tabungan")} → ${namaBank("saldoRekening")}`;
   pilih.options[1].text = `${namaBank("saldoRekening")} → ${namaBank("tabungan")}`;
+}
+
+let rumus = "";
+
+// hitung tanpa eval: kurung, %, kali/bagi, lalu tambah/kurang
+function hitungRumus(teks) {
+  let t = teks.replace(/,/g, ".").replace(/[+\-×÷(.]+$/, "");
+  if (!t) return 0;
+  const token = t.match(/\d+\.?\d*|\.\d+|[+\-×÷()%]/g) || [];
+  let i = 0;
+  const nilai = () => {
+    const x = token[i++];
+    if (x === "-") return -nilai();
+    let n;
+    if (x === "(") {
+      n = jumlah();
+      if (token[i] === ")") i++;
+    } else n = Number(x);
+    return n;
+  };
+  const faktor = () => {
+    let n = nilai();
+    let persen = false;
+    while (token[i] === "%") { i++; n /= 100; persen = true; }
+    return { n, persen };
+  };
+  const suku = () => {
+    let { n, persen } = faktor();
+    while (token[i] === "×" || token[i] === "÷" || token[i] === "(") {
+      const op = token[i] === "(" ? "×" : token[i++];
+      const f = faktor().n;
+      n = op === "×" ? n * f : n / f;
+      persen = false;
+    }
+    return { n, persen };
+  };
+  const jumlah = () => {
+    let total = suku().n;
+    while (token[i] === "+" || token[i] === "-") {
+      const op = token[i++];
+      const s = suku();
+      const n = s.persen ? total * s.n : s.n;
+      total = op === "+" ? total + n : total - n;
+    }
+    return total;
+  };
+  return Math.round(jumlah() * 1e8) / 1e8;
+}
+
+function angka(n) {
+  return Number.isFinite(n) ? n.toLocaleString("id-ID", { maximumFractionDigits: 8 }) : "Tidak bisa";
+}
+
+function tekan(k) {
+  navigator.vibrate?.(15);
+  const akhir = rumus.slice(-1);
+  if (k === "AC") rumus = "";
+  else if (k === "⌫") rumus = rumus.slice(0, -1);
+  else if (k === "=") {
+    const h = hitungRumus(rumus);
+    if (Number.isFinite(h)) rumus = String(h).includes("e") ? "" : String(h).replace(".", ",");
+  } else if (rumus.length >= 60) return;
+  else if (k === "( )") {
+    const buka = rumus.split("(").length - rumus.split(")").length;
+    rumus += buka > 0 && /[\d)%]/.test(akhir) ? ")" : "(";
+  } else if ("+-×÷".includes(k)) {
+    if (!rumus || akhir === "(") { if (k === "-") rumus += k; }
+    else rumus = rumus.replace(/[+\-×÷]+$/, "") + k;
+  } else if (k === "%") {
+    if (/[\d)%]/.test(akhir)) rumus += k;
+  } else if (k === ",") {
+    const bagian = rumus.split(/[+\-×÷()%]/).pop();
+    if (!bagian.includes(",")) rumus += bagian ? "," : "0,";
+  } else rumus += /[)%]/.test(akhir) ? "×" + k : k;
+  const h = hitungRumus(rumus);
+  document.getElementById("layarRumus").textContent = rumus;
+  document.getElementById("layarHasil").textContent = /[+\-×÷%(]/.test(rumus) ? angka(h) : "";
+}
+
+function pasangKalkulator() {
+  const hal = document.createElement("section");
+  hal.className = "menu-page";
+  hal.id = "page-hitung";
+  const tombol = ["AC", "( )", "%", "÷", "7", "8", "9", "×", "4", "5", "6", "-", "1", "2", "3", "+", "0", ",", "⌫", "="];
+  const jenis = (k) => k === "AC" ? "k-ac" : k === "=" ? "k-sama" : ["( )", "%", "÷", "×", "-", "+"].includes(k) ? "k-op" : "k-angka";
+  hal.innerHTML = `
+    <div class="layar"><div id="layarRumus"></div><div id="layarHasil"></div></div>
+    <div class="papan">${tombol.map((k) => `<button class="k ${jenis(k)}" onclick="tekan('${k}')">${k === "-" ? "−" : k}</button>`).join("")}</div>`;
+  document.getElementById("page-riwayat").before(hal);
+
+  const nav = document.createElement("button");
+  nav.className = "nav-btn";
+  nav.id = "nav-hitung";
+  nav.innerHTML = "🧮 Kalkulator";
+  nav.onclick = () => switchMenu("hitung");
+  document.getElementById("nav-riwayat").before(nav);
+  const gaya = document.createElement("style");
+  gaya.textContent = `
+    .bottom-nav-inner{grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 4px}
+    .nav-btn{font-size:10px;white-space:nowrap}
+    body.layar-kalk{padding-bottom:0;overflow:hidden;background:#131314}
+    body.layar-kalk .topbar{display:none}
+    body.layar-kalk .bottom-nav{background:#0b0b0c;border-color:#0b0b0c}
+    #page-hitung.active{display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;bottom:var(--tinggi-nav,62px);max-width:480px;margin:0 auto;padding:10px 4px;background:#131314;color:#e3e3e3}
+    .layar{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;padding:10px 20px 18px;overflow:hidden;overflow-wrap:anywhere}
+    #layarRumus{font-size:44px;line-height:1.2}
+    #layarHasil{font-size:28px;color:#9aa0a6;min-height:36px}
+    .papan{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:4px;height:62%}
+    .papan .k{border:0;border-radius:999px;min-height:0;font-size:32px;cursor:pointer;touch-action:manipulation;transition:border-radius .12s,transform .08s,filter .08s}
+    .papan .k:active{transform:scale(.94);border-radius:18px;filter:brightness(1.35)}
+    .k-angka{background:#333537;color:#e3e3e3}
+    .k-op{background:#004a77;color:#c2e7ff}
+    .k-ac{background:#0842a0;color:#d3e3fd}
+    .k-sama{background:#6dd58c;color:#0a3818}`;
+  document.head.append(gaya);
+  document.querySelectorAll(".nav-btn").forEach((b) => (b.innerHTML = b.innerHTML.trim().replace(" ", "<br>")));
 }
 
 function pasangKartuPindah() {
@@ -430,6 +549,7 @@ async function initApp() {
 }
 
 pasangKartuPindah();
+pasangKalkulator();
 initApp();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
