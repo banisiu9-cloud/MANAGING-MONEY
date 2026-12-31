@@ -174,14 +174,14 @@ function pindahSaldo() {
   input.value = "";
   saveState();
   renderApp();
-  alert("Catatan saldo sudah dipindah.");
+  alert("Saldo sudah dipindah.");
 }
 
 function pasangKartuPindah() {
   const kartu = document.createElement("div");
   kartu.className = "card";
   kartu.innerHTML = `
-    <div class="title">Pindah Saldo (catatan)</div>
+    <div class="title">Pindah Saldo</div>
     <div style="margin-bottom:8px;">
       <select id="arahPindah">
         <option value="tabungan">Tabungan → Rekening</option>
@@ -189,8 +189,7 @@ function pasangKartuPindah() {
       </select>
     </div>
     <div style="margin-bottom:8px;"><input type="number" id="nominalPindah" placeholder="Nominal" min="1" /></div>
-    <button class="act btn-green" style="width:100%;" onclick="pindahSaldo()">Pindahkan</button>
-    <div style="font-size:11px; color:var(--muted); margin-top:8px;">Hanya memindahkan angka catatan, bukan transfer uang asli.</div>`;
+    <button class="act btn-green" style="width:100%;" onclick="pindahSaldo()">Pindahkan</button>`;
   const halaman = document.getElementById("page-rekening");
   halaman.insertBefore(kartu, halaman.children[1]);
 }
