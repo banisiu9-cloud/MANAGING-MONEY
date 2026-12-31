@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#168a5c" />
+  <meta name="theme-color" content="#0a2153" />
   <link rel="manifest" href="./manifest.json" />
   <title>JajanKu</title>
   <style>
     :root {
-      --bg: #f3f6f4;
+      --bg: #eef2f9;
       --card: #ffffff;
-      --text: #16201a;
-      --muted: #66756c;
-      --green: #168a5c;
-      --green-dark: #106d48;
-      --green-soft: #e6f4ee;
+      --text: #0f1b33;
+      --muted: #64708a;
+      --green: #1547a0;
+      --green-dark: #0a2153;
+      --green-soft: #e3ebfa;
       --red: #d64545;
-      --border: #e3eae6;
+      --border: #dbe3f1;
     }
 
     body.dark {
-      --bg: #101714;
-      --card: #18221d;
-      --text: #eef5f0;
-      --muted: #97a89e;
-      --green: #22a872;
-      --green-dark: #178257;
-      --green-soft: #173327;
+      --bg: #0a1020;
+      --card: #131c33;
+      --text: #eef2fb;
+      --muted: #93a0bd;
+      --green: #5b8def;
+      --green-dark: #1d3f86;
+      --green-soft: #1b2a4d;
       --red: #f06464;
-      --border: #26352d;
+      --border: #24304f;
     }
 
     * {
@@ -73,7 +73,7 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      box-shadow: 0 4px 12px rgba(22, 138, 92, 0.28);
+      box-shadow: 0 4px 12px rgba(21, 71, 160, 0.28);
     }
 
     .pill {
@@ -108,7 +108,7 @@
       border-radius: 20px;
       padding: 18px;
       margin-bottom: 12px;
-      box-shadow: 0 10px 24px rgba(16, 109, 72, 0.25);
+      box-shadow: 0 10px 24px rgba(8, 30, 74, 0.25);
     }
 
     .hero-amt {
@@ -253,22 +253,22 @@
     .btn-green {
       background: var(--green);
       box-shadow:
-        0 6px 16px rgba(22, 138, 92, 0.34),
-        0 3px 0 rgba(11, 77, 51, 0.55);
+        0 6px 16px rgba(21, 71, 160, 0.34),
+        0 3px 0 rgba(8, 30, 74, 0.55);
     }
 
     .btn-green:hover:not(:disabled) {
       transform: translateY(-1px);
       box-shadow:
-        0 8px 20px rgba(22, 138, 92, 0.4),
-        0 4px 0 rgba(11, 77, 51, 0.6);
+        0 8px 20px rgba(21, 71, 160, 0.4),
+        0 4px 0 rgba(8, 30, 74, 0.6);
     }
 
     .btn-green:active:not(:disabled) {
       transform: translateY(2px) scale(0.98);
       box-shadow:
-        0 2px 6px rgba(22, 138, 92, 0.22),
-        0 1px 0 rgba(11, 77, 51, 0.45);
+        0 2px 6px rgba(21, 71, 160, 0.22),
+        0 1px 0 rgba(8, 30, 74, 0.45);
       filter: brightness(0.95);
     }
 
@@ -339,7 +339,7 @@
       max-width: 480px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 6px 10px;
       gap: 6px;
     }
@@ -359,7 +359,7 @@
     .nav-btn.active {
       background: var(--green-soft);
       color: var(--green);
-      box-shadow: 0 3px 10px rgba(22, 138, 92, 0.16);
+      box-shadow: 0 3px 10px rgba(21, 71, 160, 0.16);
     }
 
     .nav-btn:active {
@@ -375,6 +375,30 @@
       font-size: 12px;
       cursor: pointer;
     }
+
+    /* gaya bank */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1a56b8 0%, #0a2153 70%);
+      border: 1px solid rgba(231, 183, 95, .45);
+      padding: 20px;
+    }
+    .hero::before {
+      content: "🏦";
+      position: absolute;
+      right: 14px;
+      top: 10px;
+      font-size: 44px;
+      opacity: .35;
+    }
+    .hero-amt { font-size: 32px; letter-spacing: .5px; margin: 8px 0 14px; }
+    .logo { background: linear-gradient(135deg, #1a56b8, #0a2153); color: #f3cd7c; }
+    .box, .card { border-radius: 16px; box-shadow: 0 6px 18px rgba(10, 33, 83, .08); }
+    .box { border-top: 3px solid #e7b75f; }
+    .title { border-left: 4px solid #e7b75f; padding-left: 8px; }
+    .nav-btn { font-size: 11px; padding: 8px 2px; }
+    .nav-btn.active { background: #0a2153; color: #f3cd7c; }
   </style>
 </head>
 <body>
@@ -452,6 +476,9 @@
         </div>
       </div>
 
+    </section>
+
+    <section class="menu-page" id="page-target">
       <div class="card">
         <div class="title">Daftar Target Nabung</div>
         <div id="daftarTarget"></div>
@@ -588,6 +615,7 @@
     <div class="bottom-nav-inner">
       <button class="nav-btn active" id="nav-beranda" onclick="switchMenu('beranda')">🏠 Beranda</button>
       <button class="nav-btn" id="nav-rekening" onclick="switchMenu('rekening')">💳 Rekening</button>
+      <button class="nav-btn" id="nav-target" onclick="switchMenu('target')">🎯 Target</button>
       <button class="nav-btn" id="nav-riwayat" onclick="switchMenu('riwayat')">🧾 Riwayat</button>
     </div>
   </nav>

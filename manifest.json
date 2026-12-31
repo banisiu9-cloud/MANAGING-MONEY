@@ -3,8 +3,8 @@
   "short_name": "JajanKu",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#168a5c",
-  "theme_color": "#168a5c",
+  "background_color": "#0a2153",
+  "theme_color": "#0a2153",
   "icons": [
     {
       "src": "./logo-192.png",

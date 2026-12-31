@@ -30,7 +30,7 @@ function saveState() {
 }
 
 function switchMenu(menuName) {
-  const validMenus = ["beranda", "rekening", "riwayat"];
+  const validMenus = ["beranda", "rekening", "target", "riwayat"];
   activeMenu = validMenus.includes(menuName) ? menuName : "beranda";
 
   validMenus.forEach((m) => {
@@ -39,6 +39,7 @@ function switchMenu(menuName) {
     if (page) page.classList.toggle("active", m === activeMenu);
     if (nav) nav.classList.toggle("active", m === activeMenu);
   });
+  window.scrollTo(0, 0);
 }
 
 function simpanSaldoRekening() {
@@ -167,14 +168,48 @@ function pindahSaldo() {
     alert("Saldo asal tidak cukup.");
     return;
   }
-  const nama = { tabungan: "Tabungan", saldoRekening: "Rekening" };
-  const log = { id: Date.now(), type: "pindah", amount, dari, ke, note: `${nama[dari]} → ${nama[ke]}`, date: TODAY };
+  const log = { id: Date.now(), type: "pindah", amount, dari, ke, note: `${namaBank(dari)} → ${namaBank(ke)}`, date: TODAY };
   terapkanSaldo(log, 1);
   state.logs.unshift(log);
   input.value = "";
   saveState();
   renderApp();
   alert("Saldo sudah dipindah.");
+}
+
+const BANK = [
+  { id: "tabungan", awal: "Bank Celengan", warna: "linear-gradient(135deg,#1a56b8,#0a2153)" },
+  { id: "saldoRekening", awal: "Bank Jajan", warna: "linear-gradient(135deg,#0f6e8c,#0a3550)" }
+];
+
+function namaBank(id) {
+  return (state.namaBank || {})[id] || BANK.find((b) => b.id === id).awal;
+}
+
+function gantiNamaBank(id) {
+  const nama = (prompt("Nama bank / dompet:", namaBank(id)) || "").trim().slice(0, 20);
+  if (!nama) return;
+  state.namaBank = { ...state.namaBank, [id]: nama };
+  saveState();
+  renderApp();
+}
+
+function renderBank() {
+  const wadah = document.getElementById("kartuBank");
+  if (!wadah) return;
+  wadah.innerHTML = BANK.map((b) => `
+    <div style="background:${b.warna}; color:#fff; border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:0 8px 20px rgba(0,0,0,.18);">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-weight:800;">
+        <span>🏦 ${amanHtml(namaBank(b.id))}</span>
+        <button onclick="gantiNamaBank('${b.id}')" style="border:none; background:rgba(255,255,255,.18); color:#fff; border-radius:8px; padding:5px 10px; font-size:11px; font-weight:700;">Ganti nama</button>
+      </div>
+      <div style="width:36px; height:26px; border-radius:6px; background:linear-gradient(135deg,#f5d98b,#c9a14a); margin:14px 0 10px;"></div>
+      <div style="font-size:11px; opacity:.8;">${b.id === "tabungan" ? "Tabungan" : "Rekening"}</div>
+      <div style="font-size:22px; font-weight:800;">${formatRp(state[b.id])}</div>
+    </div>`).join("");
+  const pilih = document.getElementById("arahPindah");
+  pilih.options[0].text = `${namaBank("tabungan")} → ${namaBank("saldoRekening")}`;
+  pilih.options[1].text = `${namaBank("saldoRekening")} → ${namaBank("tabungan")}`;
 }
 
 function pasangKartuPindah() {
@@ -192,6 +227,9 @@ function pasangKartuPindah() {
     <button class="act btn-green" style="width:100%;" onclick="pindahSaldo()">Pindahkan</button>`;
   const halaman = document.getElementById("page-rekening");
   halaman.insertBefore(kartu, halaman.children[1]);
+  const bank = document.createElement("div");
+  bank.id = "kartuBank";
+  halaman.insertBefore(bank, kartu);
 }
 
 function barisLog(l) {
@@ -373,6 +411,7 @@ function renderApp() {
   }
 
   renderFitur();
+  renderBank();
 }
 
 async function initApp() {
