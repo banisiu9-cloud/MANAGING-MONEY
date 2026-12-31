@@ -3,33 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0a2153" />
+  <meta name="theme-color" content="#070c1a" />
   <link rel="manifest" href="./manifest.json" />
   <title>JajanKu</title>
   <style>
     :root {
-      --bg: #eef2f9;
-      --card: #ffffff;
-      --text: #0f1b33;
-      --muted: #64708a;
-      --green: #1547a0;
-      --green-dark: #0a2153;
-      --green-soft: #e3ebfa;
-      --red: #d64545;
-      --border: #dbe3f1;
-    }
-
-    body.dark {
-      --bg: #0a1020;
-      --card: #131c33;
+      --bg: #070c1a;
+      --card: #121b33;
       --text: #eef2fb;
-      --muted: #93a0bd;
-      --green: #5b8def;
+      --muted: #8c96b8;
+      --green: #4d8bf0;
       --green-dark: #1d3f86;
       --green-soft: #1b2a4d;
       --red: #f06464;
       --border: #24304f;
     }
+
+    body.dark {
+      --bg: #070c1a;
+      --card: #121b33;
+      --text: #eef2fb;
+      --muted: #8c96b8;
+      --green: #4d8bf0;
+      --green-dark: #1d3f86;
+      --green-soft: #1b2a4d;
+      --red: #f06464;
+      --border: #24304f;
+    }
+
 
     * {
       box-sizing: border-box;
@@ -40,7 +41,11 @@
     }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 85% -5%, rgba(77, 139, 240, .20), transparent 45%),
+        radial-gradient(circle at -10% 18%, rgba(77, 139, 240, .14), transparent 40%),
+        var(--bg);
+      background-attachment: fixed;
       color: var(--text);
       padding-bottom: 84px;
     }
@@ -117,7 +122,7 @@
       margin: 4px 0 10px;
     }
 
-    .hero-sub {
+    .hero-sub { position: relative; z-index: 2;
       background: rgba(255, 255, 255, 0.16);
       border-radius: 12px;
       padding: 10px 12px;
@@ -392,6 +397,7 @@
       font-size: 44px;
       opacity: .35;
     }
+    .hero-dompet::before { content: none; }
     .hero-amt { font-size: 32px; letter-spacing: .5px; margin: 8px 0 14px; }
     .logo { background: linear-gradient(135deg, #1a56b8, #0a2153); color: #f3cd7c; }
     .box, .card { border-radius: 16px; box-shadow: 0 6px 18px rgba(10, 33, 83, .08); }
@@ -399,6 +405,68 @@
     .title { border-left: 4px solid #e7b75f; padding-left: 8px; }
     .nav-btn { font-size: 11px; padding: 8px 2px; }
     .nav-btn.active { background: #0a2153; color: #f3cd7c; }
+
+    .hero-dompet { position: relative; overflow: hidden; padding-bottom: 22px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; position: relative; z-index: 2; }
+    .hero-chip { font-size: 12px; font-weight: 700; background: rgba(255,255,255,.14); padding: 5px 10px; border-radius: 99px; }
+    .hero-eye { background: rgba(255,255,255,.14); color: #fff; width: 30px; height: 30px; font-size: 14px; }
+    .hero-naik { display: inline-block; font-size: 11px; font-weight: 700; color: #9be8b3; background: rgba(255,255,255,.12); padding: 3px 9px; border-radius: 99px; margin: 8px 0 6px; }
+    .hero-glyph { position: absolute; right: -6px; bottom: -14px; font-size: 86px; font-weight: 800; color: rgba(255,255,255,.08); line-height: 1; pointer-events: none; }
+    .aksi-cepat { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 14px; }
+    .aksi-cepat button { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 4px; font-size: 11px; font-weight: 700; color: var(--text); cursor: pointer; }
+    .aksi-ikon { display: block; font-size: 20px; margin-bottom: 4px; }
+    .ringkas-donat { display: flex; align-items: center; gap: 16px; }
+    .donat-svg { width: 92px; height: 92px; flex: none; transform: rotate(-90deg); }
+    .donat-svg circle { fill: none; stroke-width: 14; }
+    .donat-track { stroke: var(--border); }
+    .donat-masuk { stroke: var(--green); stroke-linecap: round; transition: stroke-dasharray .6s ease; }
+    .donat-keluar { stroke: #d64545; stroke-linecap: round; transition: stroke-dasharray .6s ease, stroke-dashoffset .6s ease; }
+    .ringkas-donat { position: relative; }
+    .donat-tengah { position: absolute; left: 46px; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 58px; }
+    .donat-tengah div { font-size: 9px !important; line-height: 1.2; }
+    .donat-tengah #donatTotal { font-size: 12px !important; }
+    .donat-legenda { flex: 1; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+    .donat-legenda div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .donat-legenda strong { color: var(--text); font-size: 13px; }
+    .titik { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .titik-masuk { background: var(--green); }
+    .titik-keluar { background: #d64545; }
+    .titik-sisa { background: var(--muted); }
+
+    .judul-baris { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .judul-baris .title { margin-bottom: 0; }
+    .lihat-semua { font-size: 11px; font-weight: 700; color: var(--green); cursor: pointer; white-space: nowrap; }
+    .segmen { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 99px; padding: 3px; gap: 2px; }
+    .segmen-btn { border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; padding: 5px 9px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+    .segmen-btn.aktif { background: var(--green); color: #fff; }
+
+    .tx-baris { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .tx-baris:last-child { border-bottom: none; padding-bottom: 0; }
+    .tx-ikon { width: 38px; height: 38px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-size: 17px; flex: none; }
+    .tx-ikon.keluar { background: rgba(240,100,100,.14); color: var(--red); }
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-nama { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-waktu { font-size: 11px; color: var(--muted); }
+    .tx-jumlah { font-weight: 800; font-size: 13px; white-space: nowrap; }
+
+    #nav-rekening {
+      position: relative;
+      top: -16px;
+      background: linear-gradient(135deg, var(--green), var(--green-dark));
+      color: #fff !important;
+      border-radius: 50%;
+      width: 54px;
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(77,139,240,.45);
+      font-size: 10px;
+      padding: 0;
+      margin: 0 auto;
+    }
+    #nav-rekening.active { background: linear-gradient(135deg, var(--green), var(--green-dark)); }
   </style>
 </head>
 <body>
@@ -406,24 +474,70 @@
     <div class="topbar">
       <div class="brand">
         <div class="logo" id="logoHuruf">J</div>
-        <strong style="font-size:17px;" id="judulApp">JajanKu</strong>
+        <strong style="font-size:17px;" id="judulApp">JajanKu</strong> <span style="font-size:14px;">✨</span>
         <span class="pill" id="badgeApp">Uang Jajan</span>
       </div>
       <div style="display:flex; gap:8px;">
         <button class="icon-btn" onclick="toggleHide()" title="Sembunyikan/Tampilkan">👁</button>
-        <button class="icon-btn" onclick="toggleTheme()" title="Mode Gelap/Terang">🌙</button>
       </div>
     </div>
 
     <!-- MENU 1: BERANDA -->
     <section class="menu-page active" id="page-beranda">
-      <div class="hero">
-        <div style="font-size:12px; opacity:0.9;">Total Uang Kamu</div>
+      <div class="hero hero-dompet">
+        <div class="hero-top">
+          <span class="hero-chip">💳 Saldo Kamu</span>
+          <button class="icon-btn hero-eye" onclick="toggleHide()" id="btnEyeHero" title="Sembunyikan/tampilkan saldo">👁</button>
+        </div>
         <div class="hero-amt" id="totalUang">Rp 0</div>
+        <div class="hero-naik" id="heroNaik"></div>
         <div class="hero-sub" onclick="switchMenu('rekening')" title="Buka menu Rekening">
           <span>● Tabungan: <span id="tabunganHero">Rp 0</span></span>
           <span>Lihat Rekening ›</span>
         </div>
+        <div class="hero-glyph">J</div>
+      </div>
+
+      <div class="aksi-cepat">
+        <button onclick="switchMenu('rekening')"><span class="aksi-ikon">💸</span>Jajan</button>
+        <button onclick="switchMenu('rekening')"><span class="aksi-ikon">💰</span>Nabung</button>
+        <button onclick="switchMenu('riwayat')"><span class="aksi-ikon">🕘</span>Riwayat</button>
+        <button onclick="switchMenu('target')"><span class="aksi-ikon">🎯</span>Target</button>
+      </div>
+
+      <div class="card">
+        <div class="judul-baris">
+          <div class="title" id="judulRingkas">Ringkasan 7 Hari</div>
+          <div class="segmen" id="segmenPeriode">
+            <button class="segmen-btn aktif" data-p="7">7 Hari</button>
+            <button class="segmen-btn" data-p="30">30 Hari</button>
+            <button class="segmen-btn" data-p="365">1 Tahun</button>
+          </div>
+        </div>
+        <div class="ringkas-donat">
+          <svg viewBox="0 0 120 120" class="donat-svg">
+            <circle cx="60" cy="60" r="50" class="donat-track"></circle>
+            <circle cx="60" cy="60" r="50" class="donat-masuk" id="donatMasuk"></circle>
+            <circle cx="60" cy="60" r="50" class="donat-keluar" id="donatKeluar"></circle>
+          </svg>
+          <div class="donat-tengah">
+            <div style="font-size:10px; color:var(--muted);">Total Uang</div>
+            <div id="donatTotal" style="font-weight:800; font-size:15px;">Rp 0</div>
+          </div>
+          <div class="donat-legenda">
+            <div><span class="titik titik-masuk"></span>Pemasukan<strong id="ringkasMasuk">Rp 0</strong></div>
+            <div><span class="titik titik-keluar"></span>Pengeluaran<strong id="ringkasKeluar">Rp 0</strong></div>
+            <div><span class="titik titik-sisa"></span>Sisa Jajan<strong id="ringkasSisa">Rp 0</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="judul-baris">
+          <div class="title">Transaksi Terbaru</div>
+          <span class="lihat-semua" onclick="switchMenu('riwayat')">Lihat Semua ›</span>
+        </div>
+        <div id="transaksiTerbaru"></div>
       </div>
 
       <div class="grid-2">
@@ -614,8 +728,8 @@
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button class="nav-btn active" id="nav-beranda" onclick="switchMenu('beranda')">🏠 Beranda</button>
-      <button class="nav-btn" id="nav-rekening" onclick="switchMenu('rekening')">💳 Rekening</button>
       <button class="nav-btn" id="nav-target" onclick="switchMenu('target')">🎯 Target</button>
+      <button class="nav-btn" id="nav-rekening" onclick="switchMenu('rekening')">💳 Rekening</button>
       <button class="nav-btn" id="nav-riwayat" onclick="switchMenu('riwayat')">🧾 Riwayat</button>
     </div>
   </nav>
