@@ -1,6 +1,6 @@
 const TODAY = tglLokal(new Date());
 const STORAGE_KEY = "jajanku_multifile_nol_v1";
-const MAX_KLIK_HARIAN = 3;
+let editId = null;
 
 const FALLBACK_CONFIG = {
   namaApp: "JajanKu",
@@ -27,13 +27,6 @@ function formatRp(amount) {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function getKlikHariIni() {
-  if (!state.klikHarian || state.klikHarian.date !== TODAY) {
-    state.klikHarian = { date: TODAY, count: 0 };
-  }
-  return Number(state.klikHarian.count || 0);
 }
 
 function switchMenu(menuName) {
@@ -112,12 +105,6 @@ function toggleTheme() {
 }
 
 function addEntry(type) {
-  const terpakai = getKlikHariIni();
-  if (terpakai >= MAX_KLIK_HARIAN) {
-    alert(`Batas klik hari ini sudah habis (maksimal ${MAX_KLIK_HARIAN} kali per hari).`);
-    return;
-  }
-
   const nominalEl = document.getElementById("nominal");
   const ketEl = document.getElementById("ket");
   const tujuanEl = document.getElementById("tujuanCatat");
@@ -128,6 +115,8 @@ function addEntry(type) {
   const note = (ketEl.value.trim() || (type === "jajan" ? "Jajan" : "Nabung")) + labelTujuan;
   if (!amount || amount <= 0) return;
 
+  const saldoAwal = Number(state.saldoRekening || 0);
+
   if (tujuan === "rekening") {
     const saldoSaatIni = Number(state.saldoRekening || 0);
     state.saldoRekening = type === "nabung"
@@ -137,11 +126,6 @@ function addEntry(type) {
     state.tabungan = Number(state.tabungan || 0) + amount;
   }
 
-  state.klikHarian = {
-    date: TODAY,
-    count: terpakai + 1
-  };
-
   state.logs.unshift({
     id: Date.now(),
     type,
@@ -149,6 +133,7 @@ function addEntry(type) {
     note,
     date: TODAY,
     tujuan,
+    potong: type === "jajan" && tujuan === "rekening" ? saldoAwal - state.saldoRekening : amount,
     kategori: type === "jajan" ? document.getElementById("kategori").value : ""
   });
 
@@ -168,6 +153,87 @@ function resetKeConfig() {
 function clearLogs() {
   if (!confirm("Hapus semua riwayat transaksi?")) return;
   state.logs = [];
+  saveState();
+  renderApp();
+}
+
+function barisLog(l) {
+  const id = Number(l.id);
+  const kecil = "border:none; background:none; font-size:12px; font-weight:700; padding:4px 0 0; cursor:pointer;";
+  if (id === editId) {
+    const pilihan = ["Makan", "Minum", "Game", "Transport", "Lainnya"]
+      .map((k) => `<option${k === (l.kategori || "Lainnya") ? " selected" : ""}>${k}</option>`)
+      .join("");
+    return `
+      <div class="log" style="display:block;">
+        <div class="row">
+          <input type="number" id="editNominal" min="1" value="${Number(l.amount)}" />
+          <input type="text" id="editKet" value="${amanHtml(l.note.replace(" [Rekening]", ""))}" />
+        </div>
+        ${l.type === "jajan" ? `<div style="margin-bottom:8px;"><select id="editKategori">${pilihan}</select></div>` : ""}
+        <div class="btn-row">
+          <button class="act btn-green" onclick="simpanEdit(${id})">Simpan</button>
+          <button class="act btn-red" onclick="mulaiEdit(null)">Batal</button>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="log">
+      <div>
+        <div style="font-weight:600;">${amanHtml(l.note)}</div>
+        <div style="font-size:11px; color:var(--muted);">${amanHtml(l.date)}${l.kategori ? " · " + amanHtml(l.kategori) : ""}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="${l.type === "nabung" ? "green" : "red"}" style="font-weight:700;">${l.type === "nabung" ? "+" : "-"} ${formatRp(l.amount)}</div>
+        <button class="green" style="${kecil} margin-right:12px;" onclick="mulaiEdit(${id})">Edit</button>
+        <button class="red" style="${kecil}" onclick="hapusLog(${id})">Hapus</button>
+      </div>
+    </div>`;
+}
+
+// arah 1 = terapkan transaksi ke saldo, -1 = batalkan
+function terapkanSaldo(l, arah) {
+  const rekening = l.tujuan === "rekening" || String(l.note).endsWith("[Rekening]");
+  const nilai = Number(l.potong ?? l.amount) * arah;
+  if (rekening) {
+    const delta = l.type === "nabung" ? nilai : -nilai;
+    state.saldoRekening = Math.max(0, Number(state.saldoRekening || 0) + delta);
+  } else if (l.type === "nabung") {
+    state.tabungan = Math.max(0, Number(state.tabungan || 0) + nilai);
+  }
+}
+
+function mulaiEdit(id) {
+  editId = id;
+  renderApp();
+}
+
+function simpanEdit(id) {
+  const l = state.logs.find((x) => Number(x.id) === id);
+  const amount = Number(document.getElementById("editNominal").value);
+  if (!l || !(amount > 0)) return;
+  const rekening = l.tujuan === "rekening" || String(l.note).endsWith("[Rekening]");
+  const ket = document.getElementById("editKet").value.trim() || (l.type === "jajan" ? "Jajan" : "Nabung");
+
+  terapkanSaldo(l, -1);
+  const saldoAwal = Number(state.saldoRekening || 0);
+  l.amount = amount;
+  l.potong = amount;
+  l.note = ket + (rekening ? " [Rekening]" : "");
+  if (l.type === "jajan") l.kategori = document.getElementById("editKategori").value;
+  terapkanSaldo(l, 1);
+  if (rekening && l.type === "jajan") l.potong = saldoAwal - state.saldoRekening;
+
+  editId = null;
+  saveState();
+  renderApp();
+}
+
+function hapusLog(id) {
+  const l = state.logs.find((x) => Number(x.id) === id);
+  if (!l || !confirm("Hapus transaksi ini? Saldo ikut disesuaikan.")) return;
+  terapkanSaldo(l, -1);
+  state.logs = state.logs.filter((x) => x !== l);
   saveState();
   renderApp();
 }
@@ -226,18 +292,7 @@ function renderApp() {
   document.getElementById("kurangText").textContent =
     targetNomFinal > 0 && kurangFinal === 0 ? "Target tercapai!" : `Kurang ${formatRp(kurangFinal)}`;
 
-  const terpakai = getKlikHariIni();
-  const sisaKlik = Math.max(0, MAX_KLIK_HARIAN - terpakai);
-  const sisaKlikEl = document.getElementById("sisaKlikLabel");
-  if (sisaKlikEl) {
-    sisaKlikEl.textContent = `Sisa klik hari ini: ${sisaKlik}/${MAX_KLIK_HARIAN}`;
-  }
-
-  const btnJajan = document.getElementById("btnJajan");
-  const btnNabung = document.getElementById("btnNabung");
-  const habisKlik = sisaKlik <= 0;
-  if (btnJajan) btnJajan.disabled = habisKlik;
-  if (btnNabung) btnNabung.disabled = habisKlik;
+  document.getElementById("sisaKlikLabel")?.remove();
 
   const saldoRek = Number(state.saldoRekening || 0);
   document.getElementById("saldoRekeningTampil").textContent = formatRp(saldoRek);
@@ -253,19 +308,7 @@ function renderApp() {
   } else {
     listEl.innerHTML = state.logs
       .slice(0, 20)
-      .map(
-        (l) => `
-        <div class="log">
-          <div>
-            <div style="font-weight:600;">${amanHtml(l.note)}</div>
-            <div style="font-size:11px; color:var(--muted);">${amanHtml(l.date)}${l.kategori ? " · " + amanHtml(l.kategori) : ""}</div>
-          </div>
-          <div class="${l.type === "nabung" ? "green" : "red"}" style="font-weight:700;">
-            ${l.type === "nabung" ? "+" : "-"} ${formatRp(l.amount)}
-          </div>
-        </div>
-      `
-      )
+      .map(barisLog)
       .join("");
   }
 
