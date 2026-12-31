@@ -1,6 +1,7 @@
 function hitungJajan(state, todayStr) {
   const jajanList = (state.logs || []).filter((l) => l.type === "jajan");
-  const totalJajan = jajanList.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const bulanIni = jajanList.filter((l) => String(l.date).startsWith(todayStr.slice(0, 7)));
+  const totalJajan = bulanIni.reduce((sum, item) => sum + Number(item.amount || 0), 0);
   const sisaJajan = Math.max(0, Number(state.budgetJajan || 0) - totalJajan);
 
   const hariIni = jajanList
@@ -16,7 +17,7 @@ function hitungJajan(state, todayStr) {
   const batasAman = sisaJajan / sisaHari;
 
   return {
-    jumlahTransaksi: jajanList.length,
+    jumlahTransaksi: bulanIni.length,
     totalJajan,
     sisaJajan,
     hariIni,

@@ -1,4 +1,4 @@
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = tglLokal(new Date());
 const STORAGE_KEY = "jajanku_multifile_nol_v1";
 const MAX_KLIK_HARIAN = 3;
 
@@ -65,9 +65,6 @@ function simpanPengaturan() {
   const budgetEl = document.getElementById("inputBudgetJajan");
   const targetNomEl = document.getElementById("inputTargetNominal");
   const targetNamaEl = document.getElementById("inputTargetNama");
-  const totalJajanEl = document.getElementById("inputTotalJajan");
-  const hariIniEl = document.getElementById("inputJajanHariIni");
-  const rataHariEl = document.getElementById("inputRataHari");
 
   let adaPerubahan = false;
 
@@ -92,38 +89,11 @@ function simpanPengaturan() {
     adaPerubahan = true;
   }
 
-  if (totalJajanEl && totalJajanEl.value !== "") {
-    const valTotal = Number(totalJajanEl.value);
-    if (!Number.isNaN(valTotal) && valTotal >= 0) {
-      state.customTotalJajan = valTotal;
-      adaPerubahan = true;
-    }
-  }
-
-  if (hariIniEl && hariIniEl.value !== "") {
-    const valHariIni = Number(hariIniEl.value);
-    if (!Number.isNaN(valHariIni) && valHariIni >= 0) {
-      state.customHariIni = valHariIni;
-      adaPerubahan = true;
-    }
-  }
-
-  if (rataHariEl && rataHariEl.value !== "") {
-    const valRata = Number(rataHariEl.value);
-    if (!Number.isNaN(valRata) && valRata >= 0) {
-      state.customRataHari = valRata;
-      adaPerubahan = true;
-    }
-  }
-
   if (!adaPerubahan) return;
 
   if (budgetEl) budgetEl.value = "";
   if (targetNomEl) targetNomEl.value = "";
   if (targetNamaEl) targetNamaEl.value = "";
-  if (totalJajanEl) totalJajanEl.value = "";
-  if (hariIniEl) hariIniEl.value = "";
-  if (rataHariEl) rataHariEl.value = "";
 
   saveState();
   renderApp();
@@ -177,7 +147,9 @@ function addEntry(type) {
     type,
     amount,
     note,
-    date: TODAY
+    date: TODAY,
+    tujuan,
+    kategori: type === "jajan" ? document.getElementById("kategori").value : ""
   });
 
   nominalEl.value = "";
@@ -189,9 +161,6 @@ function addEntry(type) {
 function resetKeConfig() {
   if (!confirm("Kembalikan semua data sesuai config.json?")) return;
   state = JSON.parse(JSON.stringify(baseConfig));
-  delete state.customTotalJajan;
-  delete state.customHariIni;
-  delete state.customRataHari;
   saveState();
   renderApp();
 }
@@ -236,14 +205,6 @@ function renderApp() {
   });
 
   document.getElementById("rataHari").textContent = formatRp(jajan.rataHari);
-
-  const totalJajanFinal = state.customTotalJajan !== undefined ? state.customTotalJajan : jajan.totalJajan;
-  const hariIniFinal = state.customHariIni !== undefined ? state.customHariIni : jajan.hariIni;
-  const rataHariFinal = state.customRataHari !== undefined ? state.customRataHari : jajan.rataHari;
-
-  document.getElementById("totalJajan").textContent = formatRp(totalJajanFinal);
-  document.getElementById("jajanHariIni").textContent = formatRp(hariIniFinal);
-  document.getElementById("rataHari").textContent = formatRp(rataHariFinal);
 
   document.getElementById("hariJalan").textContent = `Dari ${jajan.tgl} hari`;
   document.getElementById("batasAman").textContent = formatRp(jajan.batasAman);
@@ -296,8 +257,8 @@ function renderApp() {
         (l) => `
         <div class="log">
           <div>
-            <div style="font-weight:600;">${l.note}</div>
-            <div style="font-size:11px; color:var(--muted);">${l.date}</div>
+            <div style="font-weight:600;">${amanHtml(l.note)}</div>
+            <div style="font-size:11px; color:var(--muted);">${amanHtml(l.date)}${l.kategori ? " · " + amanHtml(l.kategori) : ""}</div>
           </div>
           <div class="${l.type === "nabung" ? "green" : "red"}" style="font-weight:700;">
             ${l.type === "nabung" ? "+" : "-"} ${formatRp(l.amount)}
@@ -307,6 +268,8 @@ function renderApp() {
       )
       .join("");
   }
+
+  renderFitur();
 }
 
 async function initApp() {
