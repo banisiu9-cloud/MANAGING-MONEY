@@ -40,6 +40,10 @@ function switchMenu(menuName) {
     if (nav) nav.classList.toggle("active", m === activeMenu);
   });
   document.body.classList.toggle("layar-kalk", activeMenu === "hitung");
+  const tombolAnimasi = document.getElementById("btnAnimasi");
+  if (tombolAnimasi) tombolAnimasi.style.display = activeMenu === "riwayat" ? "" : "none";
+  const lencana = document.getElementById("badgeApp");
+  if (lencana) lencana.style.display = activeMenu === "riwayat" ? "none" : "";
   const bar = document.querySelector(".bottom-nav");
   if (bar) document.body.style.setProperty("--tinggi-nav", bar.offsetHeight + "px");
   window.scrollTo(0, 0);
@@ -333,7 +337,7 @@ function pasangKalkulator() {
 
 // saldo utama menghitung naik saat aplikasi dibuka
 function animasiSaldo() {
-  if (state.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (state.hidden || state.animasi === false || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const el = document.getElementById("totalUang");
   const akhir = Number(el.textContent.replace(/\D/g, ""));
   let mulai;
@@ -374,10 +378,83 @@ function pasangAnimasi() {
       animation: pantul 4s ease-in-out infinite;
       pointer-events: none;
     }
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: radial-gradient(circle at 50% 40%, #1a56b8, #0a2153 70%);
+      color: #fff;
+      transition: opacity .35s;
+    }
+    #splash.hilang { opacity: 0; }
+    .s-logo { position: relative; width: 120px; height: 120px; animation: muncul .7s cubic-bezier(.2,1.6,.4,1); }
+    .s-logo img { width: 100%; height: 100%; border-radius: 28px; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+    .s-logo span {
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: #63c7ff;
+      border-right-color: #e7b75f;
+      animation: putar 1s linear infinite;
+    }
+    .s-nama { font-size: 28px; font-weight: 800; letter-spacing: 1px; animation: naik .6s .25s ease-out backwards; }
+    .s-garis { width: 140px; height: 4px; border-radius: 9px; background: rgba(255,255,255,.2); overflow: hidden; }
+    .s-garis i { display: block; height: 100%; background: #e7b75f; animation: isi 1.4s ease-in-out forwards; }
+    @keyframes muncul { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
+    @keyframes putar { to { transform: rotate(360deg); } }
+    @keyframes naik { from { transform: translateY(20px); opacity: 0; } }
+    @keyframes isi { from { width: 0; } to { width: 100%; } }
+    body.tanpa-animasi *, body.tanpa-animasi *::after { animation: none !important; transition: none !important; }
     @media (prefers-reduced-motion: reduce) {
       .menu-page.active, .bar-fill, .kartu-bank::after { animation: none; }
     }`;
   document.head.append(gaya);
+}
+
+function pasangSplash() {
+  let mati = false;
+  try { mati = JSON.parse(localStorage.getItem(STORAGE_KEY))?.animasi === false; } catch (_) {}
+  if (mati || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  const layar = document.createElement("div");
+  layar.id = "splash";
+  layar.innerHTML = `
+    <div class="s-logo"><span></span><img src="./bank-192.png" alt="" /></div>
+    <div class="s-nama">JajanKu</div>
+    <div class="s-garis"><i></i></div>`;
+  document.body.append(layar);
+  return new Promise((selesai) => setTimeout(() => {
+    layar.classList.add("hilang");
+    setTimeout(() => { layar.remove(); selesai(); }, 350);
+  }, 1500));
+}
+
+function pasangTombolAnimasi() {
+  const tombol = document.createElement("button");
+  tombol.className = "icon-btn";
+  tombol.id = "btnAnimasi";
+  tombol.style.display = "none";
+  tombol.onclick = () => {
+    state.animasi = state.animasi === false;
+    saveState();
+    renderApp();
+  };
+  document.querySelector(".topbar .icon-btn").parentElement.append(tombol);
+}
+
+function renderTombolAnimasi() {
+  const mati = state.animasi === false;
+  document.body.classList.toggle("tanpa-animasi", mati);
+  const tombol = document.getElementById("btnAnimasi");
+  if (!tombol) return;
+  tombol.textContent = mati ? "🚫" : "✨";
+  tombol.title = mati ? "Nyalakan animasi" : "Matikan animasi";
+  tombol.setAttribute("aria-label", tombol.title);
 }
 
 function pasangKartuPindah() {
@@ -580,6 +657,7 @@ function renderApp() {
 
   renderFitur();
   renderBank();
+  renderTombolAnimasi();
 }
 
 async function initApp() {
@@ -600,7 +678,9 @@ async function initApp() {
 pasangKartuPindah();
 pasangKalkulator();
 pasangAnimasi();
-initApp().then(animasiSaldo);
+pasangTombolAnimasi();
+const splash = pasangSplash();
+initApp().then(() => splash).then(animasiSaldo);
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
