@@ -581,6 +581,100 @@ function hapusLog(id) {
   renderApp();
 }
 
+let periodeRingkas = 7;
+
+function renderRingkasDonat(jajan, tab) {
+  const batas = new Date(TODAY);
+  batas.setDate(batas.getDate() - (periodeRingkas - 1));
+  const kodeBatas = tglLokal(batas);
+  const dalamPeriode = (l) => String(l.date) >= kodeBatas;
+  const masuk = (state.logs || [])
+    .filter((l) => l.type === "nabung" && dalamPeriode(l))
+    .reduce((a, l) => a + Number(l.amount || 0), 0);
+  const keluar = (state.logs || [])
+    .filter((l) => l.type === "jajan" && dalamPeriode(l))
+    .reduce((a, l) => a + Number(l.amount || 0), 0);
+  const total = masuk + keluar;
+  const judul = document.getElementById("judulRingkas");
+  if (judul) judul.textContent = `Ringkasan ${periodeRingkas === 7 ? "7 Hari" : periodeRingkas === 30 ? "30 Hari" : "1 Tahun"}`;
+  const bulanLalu = new Date(TODAY);
+  bulanLalu.setMonth(bulanLalu.getMonth() - 1);
+  const kodeLalu = tglLokal(bulanLalu).slice(0, 7);
+  const totalLalu = (state.logs || [])
+    .filter((l) => String(l.date).startsWith(kodeLalu))
+    .reduce((a, l) => a + (l.type === "nabung" ? 1 : l.type === "jajan" ? -1 : 0) * Number(l.amount || 0), 0);
+  const naik = document.getElementById("heroNaik");
+  if (naik) {
+    if (totalLalu > 0) {
+      const persen = Math.round(((Number(tab.totalUang) - totalLalu) / Math.abs(totalLalu)) * 100);
+      naik.textContent = `${persen >= 0 ? "▲" : "▼"} ${Math.abs(persen)}% dari bulan lalu`;
+      naik.style.display = "";
+    } else {
+      naik.style.display = "none";
+    }
+  }
+
+  const keliling = 2 * Math.PI * 50;
+  const pMasuk = total > 0 ? masuk / total : 0;
+  const pKeluar = total > 0 ? keluar / total : 0;
+  const elMasuk = document.getElementById("donatMasuk");
+  const elKeluar = document.getElementById("donatKeluar");
+  if (elMasuk && elKeluar) {
+    elMasuk.style.display = total > 0 ? "" : "none";
+    elKeluar.style.display = total > 0 ? "" : "none";
+    elMasuk.style.strokeDasharray = `${keliling * pMasuk} ${keliling}`;
+    elKeluar.style.strokeDasharray = `${keliling * pKeluar} ${keliling}`;
+    elKeluar.style.strokeDashoffset = -keliling * pMasuk;
+  }
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set("donatTotal", formatRp(total));
+  set("ringkasMasuk", formatRp(masuk));
+  set("ringkasKeluar", formatRp(keluar));
+  set("ringkasSisa", formatRp(jajan.sisaJajan));
+}
+
+function pasangSegmen() {
+  const wadah = document.getElementById("segmenPeriode");
+  if (!wadah) return;
+  wadah.querySelectorAll(".segmen-btn").forEach((tombol) => {
+    tombol.onclick = () => {
+      periodeRingkas = Number(tombol.dataset.p);
+      wadah.querySelectorAll(".segmen-btn").forEach((t) => t.classList.toggle("aktif", t === tombol));
+      renderApp();
+    };
+  });
+}
+
+const IKON_KATEGORI = { Makan: "🍔", Minum: "🥤", Game: "🎮", Transport: "🚌", Lainnya: "🛍️" };
+
+function renderTransaksiTerbaru() {
+  const wadah = document.getElementById("transaksiTerbaru");
+  if (!wadah) return;
+  const list = (state.logs || [])
+    .filter((l) => l.type === "jajan" || l.type === "nabung")
+    .slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || Number(b.id) - Number(a.id))
+    .slice(0, 4);
+  if (!list.length) {
+    wadah.innerHTML = `<div class="empty">Belum ada transaksi.</div>`;
+    return;
+  }
+  wadah.innerHTML = list.map((l) => {
+    const keluar = l.type === "jajan";
+    const ikon = keluar ? (IKON_KATEGORI[l.kategori] || "🛍️") : "💰";
+    const tgl = new Date(l.date + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+    return `
+      <div class="tx-baris">
+        <div class="tx-ikon ${keluar ? "keluar" : ""}">${ikon}</div>
+        <div class="tx-info">
+          <div class="tx-nama">${amanHtml(l.note || (keluar ? "Jajan" : "Nabung"))}</div>
+          <div class="tx-waktu">${tgl}${l.kategori ? " · " + amanHtml(l.kategori) : ""}</div>
+        </div>
+        <div class="tx-jumlah ${keluar ? "red" : "green"}">${keluar ? "-" : "+"} ${formatRp(l.amount)}</div>
+      </div>`;
+  }).join("");
+}
+
 function renderApp() {
   document.body.classList.toggle("dark", Boolean(state.dark));
 
@@ -588,7 +682,7 @@ function renderApp() {
   const badgeApp = state.badgeApp || "Uang Jajan";
   document.title = namaApp;
   document.getElementById("judulApp").textContent = namaApp;
-  document.getElementById("logoHuruf").textContent = namaApp.charAt(0).toUpperCase() || "J";
+  document.getElementById("logoHuruf").textContent = "🏦";
   document.getElementById("badgeApp").textContent = badgeApp;
 
   const jajan = typeof hitungJajan === "function"
@@ -636,6 +730,8 @@ function renderApp() {
     targetNomFinal > 0 && kurangFinal === 0 ? "Target tercapai!" : `Kurang ${formatRp(kurangFinal)}`;
 
   document.getElementById("sisaKlikLabel")?.remove();
+  renderRingkasDonat(jajan, tab);
+  renderTransaksiTerbaru();
 
   const saldoRek = Number(state.saldoRekening || 0);
   document.getElementById("saldoRekeningTampil").textContent = formatRp(saldoRek);
@@ -679,6 +775,7 @@ pasangKartuPindah();
 pasangKalkulator();
 pasangAnimasi();
 pasangTombolAnimasi();
+pasangSegmen();
 const splash = pasangSplash();
 initApp().then(() => splash).then(animasiSaldo);
 if ("serviceWorker" in navigator) {
