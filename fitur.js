@@ -80,6 +80,83 @@ function renderTarget() {
   }).join("") || `<div class="empty">Belum ada target.</div>`;
 }
 
+function tambahWishlist() {
+  const nama = document.getElementById("wishBaruNama");
+  const harga = document.getElementById("wishBaruHarga");
+  if (!nama.value.trim() || !(Number(harga.value) > 0)) return;
+  state.wishlist = [...(state.wishlist || []), { id: Date.now(), nama: nama.value.trim(), harga: Number(harga.value) }];
+  nama.value = "";
+  harga.value = "";
+  saveState();
+  renderApp();
+}
+
+function hapusWishlist(id) {
+  if (!confirm("Hapus dari wishlist?")) return;
+  state.wishlist = (state.wishlist || []).filter((w) => w.id !== id);
+  saveState();
+  renderApp();
+}
+
+function renderWishlist(totalUang) {
+  const el = document.getElementById("daftarWishlist");
+  if (!el) return;
+  const list = [...(state.wishlist || [])].sort((a, b) => a.harga - b.harga);
+  el.innerHTML = list.map((w) => {
+    const persen = Math.min(100, Math.round((totalUang / w.harga) * 100));
+    const cukup = totalUang >= w.harga;
+    return `<div class="wish-item">
+      <div class="wish-info">
+        <div class="wish-nama">${amanHtml(w.nama)}${cukup ? '<span class="wish-badge">Udah bisa dibeli! 🎉</span>' : ""}</div>
+        <div class="wish-harga">${formatRp(w.harga)} · ${persen}%</div>
+        <div class="wish-bar-bg"><div class="wish-bar-fill" style="width:${persen}%"></div></div>
+      </div>
+      <button class="wish-hapus" onclick="hapusWishlist(${Number(w.id)})">Hapus</button>
+    </div>`;
+  }).join("") || `<div class="empty">Belum ada barang di wishlist.</div>`;
+}
+
+function hitungStreakNabung() {
+  const tanggalNabung = new Set(
+    (state.logs || []).filter((l) => l.type === "nabung").map((l) => l.date)
+  );
+  let streak = 0;
+  const d = new Date();
+  while (tanggalNabung.has(tglLokal(d))) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function tutupPengingat() {
+  state.pengingatDismiss = TODAY;
+  saveState();
+  document.getElementById("pengingatNabung").style.display = "none";
+}
+
+function renderPengingatNabung() {
+  const kotak = document.getElementById("pengingatNabung");
+  if (!kotak) return;
+  const nabungHariIni = (state.logs || []).some((l) => l.type === "nabung" && l.date === TODAY);
+  const streak = hitungStreakNabung();
+  if (nabungHariIni) {
+    document.getElementById("pengingatJudul").textContent = `Mantap, udah nabung hari ini! 🔥`;
+    document.getElementById("pengingatSub").textContent =
+      streak > 1 ? `${streak} hari berturut-turut nabung.` : "Pertahankan terus ya.";
+    kotak.style.display = state.pengingatDismiss === TODAY ? "none" : "flex";
+    return;
+  }
+  if (state.pengingatDismiss === TODAY) {
+    kotak.style.display = "none";
+    return;
+  }
+  document.getElementById("pengingatJudul").textContent =
+    streak > 0 ? `Sayang kalau putus, ${streak} hari beruntun lho!` : "Yuk nabung hari ini!";
+  document.getElementById("pengingatSub").textContent = "Sisihin sedikit uang jajan kamu.";
+  kotak.style.display = "flex";
+}
+
 function renderGrafik() {
   const jajan = (state.logs || []).filter((l) => l.type === "jajan");
   const hari = [];
@@ -111,9 +188,11 @@ function renderGrafik() {
     .join("") || `<div class="empty">Belum ada jajan bulan ini.</div>`;
 }
 
-function renderFitur() {
+function renderFitur(totalUang) {
   renderTarget();
   renderGrafik();
+  renderWishlist(Number(totalUang || 0));
+  renderPengingatNabung();
 }
 
 function backupData() {

@@ -381,6 +381,80 @@
       cursor: pointer;
     }
 
+    .pengingat-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--green-soft), var(--card));
+      border: 1px solid var(--green);
+    }
+    .pengingat-isi { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pengingat-ikon { font-size: 24px; flex: none; }
+    .pengingat-judul { font-weight: 800; font-size: 13px; }
+    .pengingat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pengingat-aksi { display: flex; align-items: center; gap: 6px; flex: none; }
+    .pengingat-btn {
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .pengingat-tutup {
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .wish-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .wish-item:last-child { border-bottom: none; }
+    .wish-info { flex: 1; min-width: 0; }
+    .wish-nama { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .wish-badge {
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .wish-harga { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .wish-bar-bg {
+      background: var(--border);
+      border-radius: 99px;
+      height: 6px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .wish-bar-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 99px;
+    }
+    .wish-hapus {
+      border: none;
+      background: none;
+      color: var(--red);
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      flex: none;
+    }
+
     /* gaya bank */
     .hero {
       position: relative;
@@ -498,6 +572,20 @@
         <div class="hero-glyph">🏦</div>
       </div>
 
+      <div class="card pengingat-card" id="pengingatNabung" style="display:none;">
+        <div class="pengingat-isi">
+          <div class="pengingat-ikon">💰</div>
+          <div>
+            <div class="pengingat-judul" id="pengingatJudul">Yuk nabung hari ini!</div>
+            <div class="pengingat-sub" id="pengingatSub">Sisihin sedikit uang jajan kamu.</div>
+          </div>
+        </div>
+        <div class="pengingat-aksi">
+          <button class="pengingat-btn" onclick="switchMenu('rekening')">Nabung</button>
+          <button class="pengingat-tutup" onclick="tutupPengingat()" title="Tutup">✕</button>
+        </div>
+      </div>
+
       <div class="aksi-cepat">
         <button onclick="switchMenu('rekening')"><span class="aksi-ikon">💸</span>Jajan</button>
         <button onclick="switchMenu('rekening')"><span class="aksi-ikon">💰</span>Nabung</button>
@@ -602,6 +690,17 @@
         </div>
         <button class="act btn-green" style="width:100%;" onclick="tambahTarget()">+ Tambah Target</button>
         <div style="font-size:11px; color:var(--muted); margin-top:8px;">Tabungan ngisi target dari atas ke bawah. Perkiraan dihitung dari rata-rata nabung 30 hari terakhir.</div>
+      </div>
+
+      <div class="card">
+        <div class="title">🛍 Wishlist / Daftar Keinginan</div>
+        <div id="daftarWishlist"></div>
+        <div class="row">
+          <input type="text" id="wishBaruNama" placeholder="Nama barang (cth: Sepatu)" />
+          <input type="number" id="wishBaruHarga" placeholder="Harga" min="1" />
+        </div>
+        <button class="act btn-green" style="width:100%;" onclick="tambahWishlist()">+ Tambah ke Wishlist</button>
+        <div style="font-size:11px; color:var(--muted); margin-top:8px;">Progress dihitung dari Total Uang kamu sekarang, beda sama Target Nabung di atas.</div>
       </div>
 
       <div class="card">

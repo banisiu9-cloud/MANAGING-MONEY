@@ -13,7 +13,9 @@ const FALLBACK_CONFIG = {
   targetNama: "Target Tabungan",
   targetNominal: 0,
   klikHarian: { date: TODAY, count: 0 },
-  logs: []
+  logs: [],
+  wishlist: [],
+  pengingatDismiss: ""
 };
 
 let baseConfig = JSON.parse(JSON.stringify(FALLBACK_CONFIG));
@@ -751,7 +753,7 @@ function renderApp() {
       .join("");
   }
 
-  renderFitur();
+  renderFitur(tab.totalUang);
   renderBank();
   renderTombolAnimasi();
 }
